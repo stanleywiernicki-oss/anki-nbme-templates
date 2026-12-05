@@ -1,0 +1,233 @@
+<div class="nbme" id="nbme">
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="itembox"><span id="flagicon" class="flagicon">&#9873;</span>Item: 1 of 1<br>Question Id: <span id="qid">0</span></div>
+    </div>
+    <div class="tb-center">
+      <button class="navbtn" id="btn-prev" title="Anki has no previous card. Use Ctrl+Z to undo."><span class="circ">&#8592;</span><span class="nlabel">Previous</span></button>
+      <span class="count">1 / 1</span>
+      <button class="navbtn" id="btn-next" title="Next"><span class="circ">&#8594;</span><span class="nlabel">Next</span></button>
+    </div>
+    <div class="tb-right">
+      <button class="toolbtn" id="btn-labs" title="Lab Values">
+        <svg viewBox="0 0 24 24" width="26" height="26"><rect x="2" y="2" width="20" height="20" rx="3" fill="#fff"/><path d="M10 5h4M10.5 5v5l-4 7.5a1 1 0 0 0 .9 1.5h9.2a1 1 0 0 0 .9-1.5l-4-7.5V5" fill="none" stroke="#264a7d" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.3 15h7.4l1.4 2.6H6.9z" fill="#264a7d"/></svg>
+        <span>Lab Values</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="main" id="main">
+    <div class="qpane">
+      <div class="qtools">
+        <label class="mark"><input type="checkbox" id="mark"><span class="flag">&#9872;</span> Mark Question</label>
+        <button class="hlbtn" id="btn-hl" title="Select text, then tap to highlight"><span class="hlswatch"></span>Highlight</button>
+      </div>
+
+      <div class="stem" id="stem">{{Question}}</div>
+
+      <div class="choices" id="choices">
+        {{#A}}<div class="choice" data-l="A"><span class="mk"></span><span class="radio"></span><span class="lt">A.</span><span class="ctext">{{A}}</span><span class="strike" title="Strike out">ab</span></div>{{/A}}
+        {{#B}}<div class="choice" data-l="B"><span class="mk"></span><span class="radio"></span><span class="lt">B.</span><span class="ctext">{{B}}</span><span class="strike" title="Strike out">ab</span></div>{{/B}}
+        {{#C}}<div class="choice" data-l="C"><span class="mk"></span><span class="radio"></span><span class="lt">C.</span><span class="ctext">{{C}}</span><span class="strike" title="Strike out">ab</span></div>{{/C}}
+        {{#D}}<div class="choice" data-l="D"><span class="mk"></span><span class="radio"></span><span class="lt">D.</span><span class="ctext">{{D}}</span><span class="strike" title="Strike out">ab</span></div>{{/D}}
+        {{#E}}<div class="choice" data-l="E"><span class="mk"></span><span class="radio"></span><span class="lt">E.</span><span class="ctext">{{E}}</span><span class="strike" title="Strike out">ab</span></div>{{/E}}
+        {{#F}}<div class="choice" data-l="F"><span class="mk"></span><span class="radio"></span><span class="lt">F.</span><span class="ctext">{{F}}</span><span class="strike" title="Strike out">ab</span></div>{{/F}}
+      </div>
+
+      <div class="submit-row"><button class="submit" id="btn-submit">Submit</button></div>
+    </div>
+  </div>
+
+  <div class="labs" id="labs">
+    <div class="labs-head"><span>&#9879; Lab Values</span><button class="labs-x" id="labs-x" title="Close">&times;</button></div>
+    <div class="labs-search"><input type="text" id="labs-q" placeholder="Search"></div>
+    <div class="labs-tabs" id="labs-tabs"></div>
+    <div class="labs-body"><table class="labs-table" id="labs-table"></table></div>
+  </div>
+
+  <div class="bottombar">
+    <div class="timerbox"><span id="timerlabel">Block Time Remaining:</span> <span id="timer">00:01:30</span></div>
+    <div class="bb-right" id="bbhint">Select an answer, then Submit</div>
+  </div>
+</div>
+
+<script>
+window.nbmeInit = function (isBack) {
+  var TIME_LIMIT = 90;      // seconds per question
+  var AUTO_GRADE = true;    // back side "Next": Again if wrong/omitted, Good if right (Hard/Easy manually)
+
+  var LABS = {"Serum":[["Alanine aminotransferase (ALT)","10-40 U/L"],["Aspartate aminotransferase (AST)","12-38 U/L"],["Alkaline phosphatase","25-100 U/L"],["Amylase","25-125 U/L"],["Bilirubin, total","0.1-1.0 mg/dL"],["Bilirubin, direct","0.0-0.3 mg/dL"],["Calcium","8.4-10.2 mg/dL"],["Cholesterol, total: normal","<200 mg/dL"],["Cholesterol, total: high",">240 mg/dL"],["HDL","40-60 mg/dL"],["LDL","<160 mg/dL"],["Triglycerides: normal","<150 mg/dL"],["Triglycerides: borderline","151-199 mg/dL"],["Cortisol 0800 h","5-23 µg/dL"],["Cortisol 1600 h","3-15 µg/dL"],["Cortisol 2000 h","<50% of 0800 h"],["Creatine kinase: male","25-90 U/L"],["Creatine kinase: female","10-70 U/L"],["Creatinine","0.6-1.2 mg/dL"],["Urea nitrogen (BUN)","7-18 mg/dL"],["Sodium (Na⁺)","136-146 mEq/L"],["Potassium (K⁺)","3.5-5.0 mEq/L"],["Chloride (Cl⁻)","95-105 mEq/L"],["Bicarbonate (HCO₃⁻)","22-28 mEq/L"],["Magnesium (Mg²⁺)","1.5-2.0 mEq/L"],["Ferritin: male","20-250 ng/mL"],["Ferritin: female","10-120 ng/mL"],["FSH: male","4-25 mIU/mL"],["FSH: female, premenopause","4-30 mIU/mL"],["FSH: female, midcycle peak","10-90 mIU/mL"],["FSH: female, postmenopause","40-250 mIU/mL"],["Glucose, fasting","70-100 mg/dL"],["Glucose, random, non-fasting","<140 mg/dL"],["Growth hormone (arginine stimulation), fasting","<5 ng/mL"],["Growth hormone (arginine stimulation), provocative stimuli",">7 ng/mL"],["Iron: male","65-175 µg/dL"],["Iron: female","50-170 µg/dL"],["Total iron-binding capacity (TIBC)","250-400 µg/dL"],["Transferrin","200-360 mg/dL"],["Lactate dehydrogenase (LDH)","45-200 U/L"],["LH: male","6-23 mIU/mL"],["LH: female, follicular","5-30 mIU/mL"],["LH: female, midcycle","75-150 mIU/mL"],["LH: female, postmenopause","30-200 mIU/mL"],["Osmolality","275-295 mOsm/kg H₂O"],["Parathyroid hormone (PTH), intact","10-60 pg/mL"],["Phosphorus (inorganic)","3.0-4.5 mg/dL"],["Prolactin: male","<17 ng/mL"],["Prolactin: female","<25 ng/mL"],["Proteins, total","6.0-7.8 g/dL"],["Albumin","3.5-5.5 g/dL"],["Globulin","2.3-3.5 g/dL"],["TSH","0.4-4.0 µU/mL"],["Thyroidal iodine (¹²³I) uptake","8-30% of dose/24 h"],["Thyroxine (T₄)","5-12 µg/dL"],["Free T₄","0.9-1.7 ng/dL"],["Triiodothyronine (T₃), total","100-200 ng/dL"],["T₃ resin uptake","25-35%"],["Uric acid","3.0-8.2 mg/dL"],["IgA","76-390 mg/dL"],["IgE","0-380 IU/mL"],["IgG","650-1500 mg/dL"],["IgM","50-300 mg/dL"]],"Cerebrospinal":[["Cell count","0-5/mm³"],["Chloride","118-132 mEq/L"],["Gamma globulin","3-12% of total proteins"],["Glucose","40-70 mg/dL"],["Pressure","70-180 mm H₂O"],["Proteins, total","<40 mg/dL"]],"Blood":[["CD4⁺ T-cell count","≥500/mm³"],["Erythrocyte count: male","4.3-5.9 million/mm³"],["Erythrocyte count: female","3.5-5.5 million/mm³"],["ESR (Westergren): male","0-15 mm/h"],["ESR (Westergren): female","0-20 mm/h"],["Hematocrit: male","41-53%"],["Hematocrit: female","36-46%"],["Hemoglobin: male","13.5-17.5 g/dL"],["Hemoglobin: female","12.0-16.0 g/dL"],["Hemoglobin A1c","≤6%"],["Leukocyte count","4,500-11,000/mm³"],["Neutrophils, segmented","54-62%"],["Neutrophils, bands","3-5%"],["Eosinophils","1-3%"],["Basophils","0-0.75%"],["Lymphocytes","25-33%"],["Monocytes","3-7%"],["Mean corpuscular hemoglobin (MCH)","25-35 pg/cell"],["Mean corpuscular hemoglobin concentration (MCHC)","31-36% Hb/cell"],["Mean corpuscular volume (MCV)","80-100 µm³"],["Partial thromboplastin time (aPTT)","25-40 seconds"],["Platelet count","150,000-400,000/mm³"],["Prothrombin time (PT)","11-15 seconds"],["Reticulocyte count","0.5-1.5%"],["D-dimer","≤250 ng/mL"],["Plasma volume: male","25-43 mL/kg"],["Plasma volume: female","28-45 mL/kg"],["Red cell volume: male","20-36 mL/kg"],["Red cell volume: female","19-31 mL/kg"],["Troponin I","≤0.04 ng/mL"],["Arterial blood gas (room air): pH","7.35-7.45"],["Arterial blood gas (room air): PCO₂","33-45 mm Hg"],["Arterial blood gas (room air): PO₂","75-105 mm Hg"]],"Urine and BMI":[["Calcium","100-300 mg/24 h"],["Creatinine clearance: male","97-137 mL/min"],["Creatinine clearance: female","88-128 mL/min"],["Osmolality","50-1200 mOsm/kg H₂O"],["Oxalate","8-40 µg/mL"],["Proteins, total","<150 mg/24 h"],["17-Hydroxycorticosteroids: male","3.0-10.0 mg/24 h"],["17-Hydroxycorticosteroids: female","2.0-8.0 mg/24 h"],["17-Ketosteroids, total: male","8-20 mg/24 h"],["17-Ketosteroids, total: female","6-15 mg/24 h"],["Body mass index (BMI), adult","19-25 kg/m²"]]};
+
+  function $(id) { return document.getElementById(id); }
+  function sget(k) { try { var v = sessionStorage.getItem(k); if (v !== null) return v; } catch (e) {} return window['__nb_' + k] || null; }
+  function sset(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} window['__nb_' + k] = v; }
+  function lget(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lset(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return Math.abs(h) % 100000; }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function fmt(sec) { var neg = sec < 0; sec = Math.abs(Math.round(sec)); return (neg ? '-' : '') + '00:' + pad(Math.floor(sec / 60)) + ':' + pad(sec % 60); }
+  function callFirst(names) { for (var i = 0; i < names.length; i++) { if (typeof window[names[i]] === 'function') { window[names[i]](); return true; } } return false; }
+  function showAnswer() { if (typeof pycmd === 'function') { pycmd('ans'); return; } callFirst(['showAnswer', 'ankiShowAnswer']); }
+  function answer(ease) { if (typeof pycmd === 'function') { pycmd('ease' + ease); return; } callFirst(['buttonAnswerEase' + ease, 'ankiAnswerEase' + ease]); }
+
+  var stem = $('stem'), choices = [].slice.call(document.querySelectorAll('#choices .choice'));
+  var key = 'nb' + hash(stem.textContent + '|' + choices.map(function (c) { return c.textContent; }).join('|'));
+  $('qid').textContent = key.slice(2);
+
+  // ---------- state ----------
+  if (!isBack) {
+    sset('nbKey', key); sset('nbSel', ''); sset('nbStrikes', ''); sset('nbStem', ''); sset('nbStart', String(Date.now())); sset('nbEnd', '');
+  } else if (sget('nbKey') === key) {
+    if (sget('nbStem')) stem.innerHTML = sget('nbStem');
+  }
+  var sameCard = sget('nbKey') === key;
+  var sel = sameCard ? (sget('nbSel') || '') : '';
+  var strikes = sameCard ? (sget('nbStrikes') || '') : '';
+
+  // ---------- timer ----------
+  if (window.nbTimerId) clearInterval(window.nbTimerId);
+  var start = parseInt(sget('nbStart') || Date.now(), 10);
+  var timerEl = $('timer');
+  function tick() {
+    var rem = TIME_LIMIT - (Date.now() - start) / 1000;
+    timerEl.textContent = fmt(rem);
+    timerEl.className = rem <= 0 ? 'over' : (rem <= 15 ? 'warn' : '');
+  }
+  var elapsed = 0;
+  if (!isBack) { tick(); window.nbTimerId = setInterval(tick, 250); }
+  else {
+    var end = parseInt(sget('nbEnd') || 0, 10) || Date.now();
+    if (!sget('nbEnd')) sset('nbEnd', String(end));
+    elapsed = sameCard ? Math.max(0, Math.round((end - start) / 1000)) : 0;
+    $('timerlabel').textContent = 'Time Spent:';
+    timerEl.textContent = fmt(elapsed);
+    timerEl.className = elapsed > TIME_LIMIT ? 'over' : '';
+  }
+
+  // ---------- choices + strike-through ----------
+  function saveStrikes() { strikes = choices.filter(function (c) { return c.classList.contains('struck'); }).map(function (c) { return c.dataset.l; }).join(''); sset('nbStrikes', strikes); }
+  choices.forEach(function (c) {
+    if (strikes.indexOf(c.dataset.l) >= 0) c.classList.add('struck');
+    if (c.dataset.l === sel) c.classList.add('sel');
+    function toggleStrike(e) { e.preventDefault(); e.stopPropagation(); if (isBack) return; c.classList.toggle('struck'); if (c.classList.contains('struck') && sel === c.dataset.l) { sel = ''; sset('nbSel', ''); c.classList.remove('sel'); } saveStrikes(); }
+    c.querySelector('.strike').addEventListener('click', toggleStrike);
+    c.addEventListener('contextmenu', toggleStrike);
+    c.addEventListener('click', function () {
+      if (isBack || c.classList.contains('struck')) return;
+      choices.forEach(function (x) { x.classList.remove('sel'); });
+      c.classList.add('sel'); sel = c.dataset.l; sset('nbSel', sel);
+    });
+  });
+
+  // ---------- mark question ----------
+  var mark = $('mark'), flagicon = $('flagicon');
+  mark.checked = lget('mark_' + key) === '1';
+  function showFlag() { flagicon.style.display = mark.checked ? 'inline' : 'none'; }
+  showFlag();
+  mark.addEventListener('change', function () { lset('mark_' + key, mark.checked ? '1' : null); showFlag(); });
+
+  // ---------- highlighting ----------
+  function saveStem() { sset('nbStem', stem.innerHTML); }
+  function highlightIn(container, save) {
+    var s = window.getSelection();
+    if (!s || s.isCollapsed || !s.rangeCount) return false;
+    var r = s.getRangeAt(0);
+    if (!container.contains(r.commonAncestorContainer)) return false;
+    var m = document.createElement('mark'); m.className = 'hl';
+    try { m.appendChild(r.extractContents()); r.insertNode(m); } catch (e) { return false; }
+    s.removeAllRanges(); if (save) save(); return true;
+  }
+  function enableHL(container, save) {
+    if (!container) return;
+    container.addEventListener('mouseup', function () { setTimeout(function () { highlightIn(container, save); }, 0); });
+    container.addEventListener('click', function (e) {
+      var m = e.target.closest ? e.target.closest('mark.hl') : null;
+      if (!m || !window.getSelection().isCollapsed) return;
+      var p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); if (save) save();
+    });
+  }
+  enableHL(stem, saveStem);
+  var expl = document.querySelector('.exptext');
+  enableHL(expl, null);
+  $('btn-hl').addEventListener('mousedown', function (e) { e.preventDefault(); });
+  $('btn-hl').addEventListener('click', function () { if (!highlightIn(stem, saveStem) && expl) highlightIn(expl, null); });
+
+  // ---------- lab values ----------
+  var labs = $('labs'), tabsEl = $('labs-tabs'), tbl = $('labs-table'), q = $('labs-q'), tab = Object.keys(LABS)[0];
+  function render() {
+    var term = q.value.trim().toLowerCase(), html = '';
+    var tabsToShow = term ? Object.keys(LABS) : [tab];
+    tabsToShow.forEach(function (t) {
+      var rows = LABS[t].filter(function (r) { return !term || r[0].toLowerCase().indexOf(term) >= 0; });
+      if (!rows.length) return;
+      html += '<tr class="lh"><th>' + t + '</th><th>Reference Range</th></tr>';
+      rows.forEach(function (r) { html += '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; });
+    });
+    tbl.innerHTML = html || '<tr><td>No matches</td></tr>';
+    [].forEach.call(tabsEl.children, function (b) { b.classList.toggle('on', !term && b.dataset.t === tab); });
+  }
+  Object.keys(LABS).forEach(function (t) {
+    var b = document.createElement('button'); b.textContent = t; b.dataset.t = t;
+    b.addEventListener('click', function () { tab = t; q.value = ''; render(); });
+    tabsEl.appendChild(b);
+  });
+  q.addEventListener('input', render);
+  q.addEventListener('keydown', function (e) { e.stopPropagation(); });
+  q.addEventListener('keyup', function (e) { e.stopPropagation(); });
+  render();
+  $('btn-labs').addEventListener('click', function () { labs.classList.toggle('open'); });
+  $('labs-x').addEventListener('click', function () { labs.classList.remove('open'); });
+
+  // ---------- navigation ----------
+  // Previous = undo last answer (desktop; needs the "nbme_undo_button" add-on)
+  var prevBtn = $('btn-prev');
+  if (typeof pycmd === 'function') {
+    prevBtn.title = 'Undo last answer (same as Ctrl+Z)';
+    prevBtn.addEventListener('click', function () { pycmd('nbme_undo'); });
+  } else prevBtn.classList.add('disabled');
+  if (!isBack) {
+    $('btn-submit').addEventListener('click', showAnswer);
+    $('btn-next').addEventListener('click', showAnswer);
+    return;
+  }
+
+  // ---------- back side ----------
+  var ans = ($('nbme-back').dataset.ans || '').replace(/<[^>]*>/g, '').trim().toUpperCase();
+  var correct = sel && sel === ans;
+  choices.forEach(function (c) {
+    var l = c.dataset.l;
+    c.classList.add('locked');
+    if (l === ans) { c.classList.add('right'); c.querySelector('.mk').innerHTML = '&#10003;'; }
+    else if (l === sel) { c.classList.add('wrong'); c.querySelector('.mk').innerHTML = '&#10007;'; }
+  });
+  var rb = document.createElement('div');
+  rb.className = 'resultbar ' + (correct ? 'ok' : (sel ? 'bad' : 'omit'));
+  rb.innerHTML =
+    '<div class="rb-main"><div class="rb-status">' + (correct ? 'Correct' : (sel ? 'Incorrect' : 'Omitted')) + '</div>' +
+    '<div class="rb-sub">Correct answer</div><div class="rb-ans">' + ans + '</div></div>' +
+    '<div class="rb-stat"><span class="rb-ico">&#9719;</span><div><b>' + elapsed + ' secs</b><br><span>Time Spent</span></div></div>' +
+    (sel ? '<div class="rb-stat"><span class="rb-ico">&#9998;</span><div><b>' + sel + '</b><br><span>Your answer</span></div></div>' : '');
+  var qpane = document.querySelector('.qpane');
+  qpane.insertBefore(rb, qpane.querySelector('.submit-row'));
+  var epane = $('epane');
+  if (epane) $('main').appendChild(epane);
+  $('nbme').classList.add('answered');
+  [].forEach.call(document.querySelectorAll('.fig img'), function (img) {
+    img.addEventListener('click', function () {
+      var o = document.createElement('div'); o.className = 'zoomov';
+      var big = document.createElement('img'); big.src = img.getAttribute('src'); o.appendChild(big);
+      o.addEventListener('click', function () { o.remove(); });
+      $('nbme').appendChild(o);
+    });
+  });
+  var sub = $('btn-submit');
+  sub.textContent = 'Proceed To Next Item';
+  // ---------- auto-grade: Again if wrong/omitted, Good if right; Hard/Easy manually via Anki's buttons ----------
+  var ease = AUTO_GRADE && !correct ? 1 : 3;
+  $('bbhint').textContent = 'Proceed → ' + (ease === 1 ? 'Again' : 'Good');
+  function next() { answer(ease); }
+  sub.addEventListener('click', next);
+  $('btn-next').addEventListener('click', next);
+};
+if (!document.getElementById('nbme-back')) window.nbmeInit(false);
+</script>

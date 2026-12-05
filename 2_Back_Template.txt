@@ -1,0 +1,11 @@
+{{FrontSide}}
+
+<div id="nbme-back" data-ans="{{text:Answer}}"></div>
+
+<div class="epane" id="epane">
+  <div class="etab">Explanation</div>
+  <div class="exptext">{{Explanation}}</div>
+  {{#Objective}}<div class="obj"><b>Educational objective:</b><br>{{Objective}}</div>{{/Objective}}
+</div>
+
+<script>window.nbmeInit(true);</script>
