@@ -9,6 +9,7 @@
       <button class="navbtn" id="btn-next" title="Next"><span class="circ">&#8594;</span><span class="nlabel">Next</span></button>
     </div>
     <div class="tb-right">
+      <button class="toolbtn" id="btn-glow" title="Answer glow on/off" aria-pressed="true"><div class="gtoggle"><div class="gknob"></div></div><span>Glow</span></button>
       <button class="toolbtn" id="btn-labs" title="Lab Values">
         <svg viewBox="0 0 24 24" width="26" height="26"><rect x="2" y="2" width="20" height="20" rx="3" fill="#fff"/><path d="M10 5h4M10.5 5v5l-4 7.5a1 1 0 0 0 .9 1.5h9.2a1 1 0 0 0 .9-1.5l-4-7.5V5" fill="none" stroke="#264a7d" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.3 15h7.4l1.4 2.6H6.9z" fill="#264a7d"/></svg>
         <span>Lab Values</span>
@@ -177,6 +178,13 @@ window.nbmeInit = function (isBack) {
   render();
   $('btn-labs').addEventListener('click', function () { labs.classList.toggle('open'); });
   $('labs-x').addEventListener('click', function () { labs.classList.remove('open'); });
+
+  // ---------- answer glow toggle (remembered across cards) ----------
+  var glowBtn = $('btn-glow'), nbmeEl = $('nbme');
+  function glowOn() { var v = lget('nbGlow'); if (v === null && window.__nbGlow) v = window.__nbGlow; return v !== '0'; }
+  function showGlow() { var on = glowOn(); nbmeEl.classList.toggle('noglow', !on); glowBtn.classList.toggle('on', on); glowBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  showGlow();
+  glowBtn.addEventListener('click', function () { var v = glowOn() ? '0' : '1'; lset('nbGlow', v); window.__nbGlow = v; showGlow(); });
 
   // ---------- navigation ----------
   // Previous = undo last answer (desktop; needs the "nbme_undo_button" add-on)
