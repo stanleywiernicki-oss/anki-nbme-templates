@@ -14,6 +14,10 @@
         <svg viewBox="0 0 24 24" width="26" height="26"><rect x="2" y="2" width="20" height="20" rx="3" fill="#fff"/><path d="M10 5h4M10.5 5v5l-4 7.5a1 1 0 0 0 .9 1.5h9.2a1 1 0 0 0 .9-1.5l-4-7.5V5" fill="none" stroke="#264a7d" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.3 15h7.4l1.4 2.6H6.9z" fill="#264a7d"/></svg>
         <span>Lab Values</span>
       </button>
+      <button class="toolbtn" id="btn-calc" title="Calculator">
+        <svg viewBox="0 0 24 24" width="26" height="26"><rect x="2" y="2" width="20" height="20" rx="3" fill="#fff"/><rect x="6" y="4.5" width="12" height="15" rx="1.5" fill="none" stroke="#264a7d" stroke-width="1.6"/><rect x="8" y="6.5" width="8" height="3" fill="#264a7d"/><path d="M8.6 12h1.2M11.4 12h1.2M14.2 12h1.2M8.6 14.6h1.2M11.4 14.6h1.2M14.2 14.6h1.2M8.6 17.2h1.2M11.4 17.2h1.2M14.2 17.2h1.2" stroke="#264a7d" stroke-width="1.6"/></svg>
+        <span>Calculator</span>
+      </button>
     </div>
   </div>
 
@@ -44,6 +48,22 @@
     <div class="labs-search"><input type="text" id="labs-q" placeholder="Search"></div>
     <div class="labs-tabs" id="labs-tabs"></div>
     <div class="labs-body"><table class="labs-table" id="labs-table"></table></div>
+  </div>
+
+  <div class="calc" id="calc">
+    <div class="calc-head" id="calc-head"><span>Calculator</span><button class="calc-x" id="calc-x" title="Close">&times;</button></div>
+    <div class="calc-body">
+      <div class="calc-expr" id="calc-expr"></div>
+      <div class="calc-dispwrap"><span class="calc-m" id="calc-m">M</span><input class="calc-disp" id="calc-disp" type="text" value="0" inputmode="none" autocomplete="off" spellcheck="false"></div>
+      <div class="calc-keys" id="calc-keys">
+        <button class="ck mem" data-k="M+">M+</button><button class="ck mem" data-k="MR">MR</button><button class="ck mem" data-k="MC">MC</button><button class="ck clr" data-k="C">C</button>
+        <button class="ck op" data-k="neg">&plusmn;</button><button class="ck op" data-k="sqrt">&radic;x</button><button class="ck op" data-k="inv">1/x</button><button class="ck op" data-k="/">&divide;</button>
+        <button class="ck" data-k="7">7</button><button class="ck" data-k="8">8</button><button class="ck" data-k="9">9</button><button class="ck op" data-k="*">&times;</button>
+        <button class="ck" data-k="4">4</button><button class="ck" data-k="5">5</button><button class="ck" data-k="6">6</button><button class="ck op" data-k="-">&minus;</button>
+        <button class="ck" data-k="1">1</button><button class="ck" data-k="2">2</button><button class="ck" data-k="3">3</button><button class="ck op" data-k="+">+</button>
+        <button class="ck" data-k="0">0</button><button class="ck" data-k=".">.</button><button class="ck eq" data-k="=">=</button>
+      </div>
+    </div>
   </div>
 
   <div class="bottombar">
@@ -178,6 +198,81 @@ window.nbmeInit = function (isBack) {
   render();
   $('btn-labs').addEventListener('click', function () { labs.classList.toggle('open'); });
   $('labs-x').addEventListener('click', function () { labs.classList.remove('open'); });
+
+  // ---------- calculator (value, memory, position and open state kept across flips and cards) ----------
+  (function () {
+    var C = window.__nbCalc || (window.__nbCalc = { cur: '0', acc: null, op: null, fresh: true, mem: 0, open: false, x: null, y: null });
+    var box = $('calc'), disp = $('calc-disp'), expr = $('calc-expr'), mInd = $('calc-m');
+    var SYM = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+    function num(s) { var v = parseFloat(s); return isFinite(v) ? v : 0; }
+    function fmt(v) {
+      if (!isFinite(v)) return 'Error';
+      var s = String(parseFloat(v.toPrecision(12)));
+      return s.length > 14 ? v.toExponential(8).replace(/\.?0+e/, 'e') : s;
+    }
+    function calc(a, op, b) { return op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : a / b; }
+    function show() {
+      disp.value = C.cur;
+      expr.textContent = C.op ? fmt(C.acc) + ' ' + SYM[C.op] : '';
+      mInd.style.visibility = C.mem ? 'visible' : 'hidden';
+      box.classList.toggle('open', C.open);
+      if (C.x !== null) { box.style.left = C.x + 'px'; box.style.top = C.y + 'px'; box.style.right = 'auto'; }
+    }
+    function press(k) {
+      if (C.cur === 'Error' && k !== 'MC' && k !== 'MR') { C.cur = '0'; C.acc = null; C.op = null; C.fresh = true; if (k === 'C') return show(); }
+      if (/^[0-9]$/.test(k)) {
+        if (C.fresh) { C.cur = k; C.fresh = false; }
+        else if (C.cur.replace(/[-.]/g, '').length < 14) C.cur = C.cur === '0' ? k : C.cur === '-0' ? '-' + k : C.cur + k;
+      } else if (k === '.') {
+        if (C.fresh) { C.cur = '0.'; C.fresh = false; } else if (C.cur.indexOf('.') < 0) C.cur += '.';
+      } else if (SYM[k]) {
+        if (C.op && !C.fresh) C.cur = fmt(calc(C.acc, C.op, num(C.cur)));
+        if (C.cur !== 'Error') { C.acc = num(C.cur); C.op = k; } else { C.acc = null; C.op = null; }
+        C.fresh = true;
+      } else if (k === '=') {
+        if (C.op) { C.cur = fmt(calc(C.acc, C.op, num(C.cur))); C.acc = null; C.op = null; }
+        C.fresh = true;
+      } else if (k === 'neg') {
+        if (C.cur !== '0') C.cur = C.cur.charAt(0) === '-' ? C.cur.slice(1) : '-' + C.cur;
+      } else if (k === 'sqrt') { C.cur = fmt(Math.sqrt(num(C.cur))); C.fresh = true; }
+      else if (k === 'inv') { C.cur = fmt(1 / num(C.cur)); C.fresh = true; }
+      else if (k === 'C') { C.cur = '0'; C.acc = null; C.op = null; C.fresh = true; }
+      else if (k === 'M+') { C.mem = num(fmt(C.mem + num(C.cur))); C.fresh = true; }
+      else if (k === 'MR') { C.cur = fmt(C.mem); C.fresh = true; }
+      else if (k === 'MC') { C.mem = 0; }
+      show();
+    }
+    [].forEach.call(document.querySelectorAll('#calc-keys .ck'), function (b) {
+      b.addEventListener('click', function () { press(b.dataset.k); disp.focus(); });
+    });
+    // Typing works while the calculator display has focus; keys never reach Anki's shortcuts.
+    var KEYS = { Enter: '=', '=': '=', Escape: 'C', Delete: 'C', Backspace: 'back', 'x': '*', 'X': '*' };
+    disp.addEventListener('keydown', function (e) {
+      e.stopPropagation(); e.preventDefault();
+      var k = KEYS[e.key] || e.key;
+      if (k === 'back') { if (!C.fresh && C.cur !== 'Error') { C.cur = C.cur.length > 1 && C.cur !== '-0' ? C.cur.slice(0, -1) : '0'; if (C.cur === '-') C.cur = '0'; } show(); }
+      else if (/^[0-9.]$/.test(k) || SYM[k] || k === '=' || k === 'C') press(k);
+    });
+    ['keyup', 'keypress'].forEach(function (t) { disp.addEventListener(t, function (e) { e.stopPropagation(); }); });
+    $('btn-calc').addEventListener('click', function () { C.open = !C.open; show(); if (C.open) disp.focus(); });
+    $('calc-x').addEventListener('click', function () { C.open = false; show(); });
+    // drag by the title bar
+    var head = $('calc-head');
+    head.addEventListener('pointerdown', function (e) {
+      if (e.target.id === 'calc-x') return;
+      var r = box.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+      head.setPointerCapture(e.pointerId);
+      function move(ev) {
+        C.x = Math.max(0, Math.min(window.innerWidth - r.width, ev.clientX - dx));
+        C.y = Math.max(0, Math.min(window.innerHeight - 40, ev.clientY - dy));
+        show();
+      }
+      function up() { head.removeEventListener('pointermove', move); head.removeEventListener('pointerup', up); head.removeEventListener('pointercancel', up); }
+      head.addEventListener('pointermove', move); head.addEventListener('pointerup', up); head.addEventListener('pointercancel', up);
+      e.preventDefault();
+    });
+    show();
+  })();
 
   // ---------- answer glow toggle (remembered across cards) ----------
   var glowBtn = $('btn-glow'), nbmeEl = $('nbme');
