@@ -145,3 +145,21 @@ mark.hl { background: #fff200; color: inherit; cursor: pointer; padding: 0; }
 .fig img { cursor: zoom-in; }
 .zoomov { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.82); display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
 .zoomov img { max-width: 96vw; max-height: 92vh; background: #fff; border-radius: 4px; }
+
+/* ---------- answer feedback (back side): green = correct, red = incorrect, omitted = dim + spotlight on the correct choice ---------- */
+.nbme:has(.resultbar)::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-events: none; opacity: 0; }
+.nbme:has(.resultbar.ok)::after { box-shadow: inset 0 0 0 4px #2e9e44, inset 0 0 38px 8px rgba(46,158,68,.7); animation: nb-glow 1.6s ease-out forwards; }
+.nbme:has(.resultbar.bad)::after { box-shadow: inset 0 0 0 4px #d33, inset 0 0 38px 8px rgba(221,51,51,.7); animation: nb-glow 1.6s ease-out forwards; }
+.nbme:has(.resultbar.omit)::after { background: rgba(10,14,25,.72); animation: nb-dim 2.6s ease-in forwards; }
+.nbme:has(.resultbar.omit) .choice.right { position: relative; z-index: 71; border-radius: 4px; animation: nb-spot 2.6s ease-in forwards; }
+.nightMode .nbme:has(.resultbar.omit) .choice.right { animation-name: nb-spot-night; }
+@keyframes nb-glow { 0% { opacity: 0; } 10% { opacity: 1; } 35% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes nb-dim { 0% { opacity: 0; } 8% { opacity: 1; } 55% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes nb-spot {
+  0%, 55% { background: #fff; box-shadow: 0 0 0 3px #2e9e44, 0 0 24px 6px rgba(46,158,68,.85); }
+  100% { background: transparent; box-shadow: 0 0 0 0 rgba(46,158,68,0); }
+}
+@keyframes nb-spot-night {
+  0%, 55% { background: #272d3d; box-shadow: 0 0 0 3px #2e9e44, 0 0 24px 6px rgba(46,158,68,.85); }
+  100% { background: transparent; box-shadow: 0 0 0 0 rgba(46,158,68,0); }
+}
